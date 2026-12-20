@@ -80,7 +80,7 @@ aside{display:grid;gap:18px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Journal"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"><script id="autoupdate">(function(){const mine="1797796263";let busy=false;async function check(){const q=new URLSearchParams(location.search);if(busy)return;busy=true;try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const n=r.ok?(await r.text()).trim():"";if(/^[0-9]+$/.test(n)&&+n>+mine&&q.get("v")!==n){q.set("v",n);location.replace(location.pathname+"?"+q+location.hash);return}}catch(e){}busy=false}check();addEventListener("pageshow",e=>{if(e.persisted)check()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()})})();</script></head>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Journal"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"><script id="autoupdate">(function(){const mine="1797804548";let busy=false;async function check(){const q=new URLSearchParams(location.search);if(busy)return;busy=true;try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const n=r.ok?(await r.text()).trim():"";if(/^[0-9]+$/.test(n)&&+n>+mine&&q.get("v")!==n){q.set("v",n);location.replace(location.pathname+"?"+q+location.hash);return}}catch(e){}busy=false}check();addEventListener("pageshow",e=>{if(e.persisted)check()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()})})();</script></head>
 <body>
 <div class="app">
 
@@ -132,6 +132,15 @@ aside{display:grid;gap:18px}
 <section class="history" aria-labelledby="hTitle">
   <div class="toolbar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
     <h2 id="hTitle" style="font:500 24px/1.2 var(--display);margin:0">Your entries</h2>
+    <button type="button" id="syncBtn" class="skip" style="display:flex;align-items:center;gap:8px"><span id="syncDot" aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:var(--mute)"></span><span id="syncState">Not synced yet</span></button>
+  </div>
+  <div id="syncBox" class="panel" hidden style="margin-bottom:14px">
+    <p style="margin:0 0 10px;color:var(--mute);font-size:15px">Paste your sync key once on each device. Then your phone and Mac share the same entries.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="syncKey" type="password" autocomplete="off" placeholder="Sync key" style="flex:1;min-width:200px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:inherit;font:inherit">
+      <button type="button" id="syncSave" class="save">Connect</button>
+      <button type="button" id="syncOff" class="skip">Disconnect</button>
+    </div>
   </div>
   <div class="list" id="list"></div>
 </section>
@@ -139,7 +148,9 @@ aside{display:grid;gap:18px}
 </div>
 
 <script>
-const KEY='daily-journal-v1', DRAFT='daily-journal-draft';
+const KEY='daily-journal-v1', DRAFT='daily-journal-draft', SYNC='daily-journal-sync', DEL='daily-journal-deleted';
+const SYNC_FILE='https://api.github.com/repos/jacobfales/lantern-notes/contents/entries.json';
+(function(){const m=location.hash.match(/sync=([^&]+)/); if(m){localStorage.setItem(SYNC,decodeURIComponent(m[1])); history.replaceState(null,'',location.pathname+location.search);}})();
 const PROMPTS=[
   "What is taking up the most room in your head right now?",
   "What went better today than you expected?",
@@ -176,6 +187,7 @@ const fmtShort=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,
 function escape(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 let entries=load();
+let deleted=(()=>{try{return JSON.parse(localStorage.getItem(DEL))||{}}catch(e){return {}}})();
 let mood=null;
 let skipped=false;
 
@@ -244,7 +256,7 @@ function save(){
   store(entries);
   localStorage.removeItem(DRAFT);
   $('txt').value=''; mood=null; skipped=false;
-  renderMoods(); renderPrompt(); updateCount(); renderAll();
+  renderMoods(); renderPrompt(); updateCount(); renderAll(); sync();
   $('saved').textContent='Saved. It is here for next time.';
   setTimeout(()=>{ if($('saved')) $('saved').textContent=''; },3500);
 }
@@ -283,7 +295,8 @@ function renderList(){
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('.del'); if(!b) return;
   if(!confirm('Delete this entry? This cannot be undone.')) return;
-  entries=entries.filter(x=>x.id!==b.dataset.id); store(entries); renderAll();
+  deleted[b.dataset.id]=Date.now(); localStorage.setItem(DEL,JSON.stringify(deleted));
+  entries=entries.filter(x=>x.id!==b.dataset.id); store(entries); renderAll(); sync();
 });
 
 function renderAll(){ renderHeader(); renderMemory(); renderList(); }
@@ -291,6 +304,60 @@ function renderAll(){ renderHeader(); renderMemory(); renderList(); }
 const draft=localStorage.getItem(DRAFT);
 if(draft){ $('txt').value=draft; }
 renderMoods(); renderPrompt(); updateCount(); renderAll();
+
+/* ---- Sync between phone and Mac (private GitHub file) ---- */
+const syncKey=()=>localStorage.getItem(SYNC)||'';
+const b64e=s=>{const b=new TextEncoder().encode(s);let t='';for(let i=0;i<b.length;i+=0x8000)t+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(t)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const order=(a,b)=>(b.date+' '+(b.time||'')).localeCompare(a.date+' '+(a.time||''))||(parseInt(b.id,36)-parseInt(a.id,36));
+function setSync(text,color){ $('syncState').textContent=text; $('syncDot').style.background=color||'var(--mute)'; }
+function merge(remote){
+  Object.assign(deleted,remote.deleted||{});
+  const map=new Map();
+  for(const e of [...(remote.entries||[]),...entries]) if(e&&e.id&&!deleted[e.id]) map.set(e.id,e);
+  entries=[...map.values()].sort(order);
+}
+let syncing=null, again=false;
+function sync(){
+  if(!syncKey()){ setSync('Not synced yet'); return; }
+  if(syncing){ again=true; return; }
+  syncing=(async()=>{
+    setSync('Syncing…');
+    const h={Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+    for(let tries=0;tries<4;tries++){
+      const r=await fetch(SYNC_FILE,{headers:h,cache:'no-store'});
+      let sha, remote={entries:[],deleted:{}};
+      if(r.ok){
+        const j=await r.json(); sha=j.sha;
+        let txt=j.content?b64d(j.content):'';
+        if(!txt&&j.size){ const raw=await fetch(SYNC_FILE,{headers:{...h,Accept:'application/vnd.github.raw+json'},cache:'no-store'}); txt=await raw.text(); }
+        if(txt) remote=JSON.parse(txt);
+      } else if(r.status!==404) throw new Error('key');
+      merge(remote);
+      store(entries); localStorage.setItem(DEL,JSON.stringify(deleted)); renderAll();
+      const body=JSON.stringify({entries,deleted});
+      const before=JSON.stringify({entries:[...(remote.entries||[])].sort(order),deleted:remote.deleted||{}});
+      if(r.ok&&body===before) return;
+      const p=await fetch(SYNC_FILE,{method:'PUT',headers:h,body:JSON.stringify({message:'sync',content:b64e(body),...(sha?{sha}:{})})});
+      if(p.ok) return;
+      if(p.status!==409&&p.status!==422) throw new Error('key');
+    }
+    throw new Error('busy');
+  })().then(()=>{
+    setSync('Synced '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),'#6fbf8e');
+  },err=>{
+    setSync(err.message==='key'?'Sync key not working':'Offline. Will sync later','#d9a441');
+  }).finally(()=>{ syncing=null; if(again){ again=false; sync(); } });
+}
+$('syncBtn').addEventListener('click',()=>{ $('syncBox').hidden=!$('syncBox').hidden; });
+$('syncSave').addEventListener('click',()=>{
+  const k=$('syncKey').value.trim(); if(!k) return;
+  localStorage.setItem(SYNC,k); $('syncKey').value=''; $('syncBox').hidden=true; sync();
+});
+$('syncOff').addEventListener('click',()=>{ localStorage.removeItem(SYNC); $('syncBox').hidden=true; setSync('Not synced yet'); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') sync(); });
+addEventListener('online',sync);
+sync();
 </script>
 </body>
 </html>
