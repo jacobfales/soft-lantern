@@ -130,6 +130,45 @@ body:not([data-view="timeline"]) #timeline{display:none}
 .tl-ph{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 6px;padding-left:4px}
 .tl-ph .polaroid{width:min(150px,calc(50% - 10px));padding:7px 7px 20px}
 .tl-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 0}
+.tl-bar .hint{color:var(--mute);font-size:14px}
+.tabs.small button{padding:6px 14px;font-size:14px}
+.chipbtn{border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:7px 14px;font-size:14px}
+.chipbtn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+.otd{margin-top:20px;border:1px solid #d7a75744;border-radius:22px;padding:20px 22px;background:linear-gradient(160deg,#2a2b33 0%,var(--night-2) 70%)}
+.otd .eyebrow{color:var(--brass)}
+.otd-row{display:flex;gap:18px;overflow-x:auto;padding:6px 2px 4px;scroll-snap-type:x mandatory}
+.otd-item{flex:0 0 min(260px,78vw);scroll-snap-align:start;display:grid;gap:10px;align-content:start;cursor:pointer}
+.otd-item .polaroid{width:150px}
+.otd-item h4{margin:0;font:italic 500 20px/1.3 var(--display)}
+.otd-item small{color:var(--mute);letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.tl-card.star{border-color:#d7a757aa;background:linear-gradient(160deg,#2c2b30 0%,var(--night-2) 65%);box-shadow:0 18px 40px #0006}
+.tl-card.star h4{font-size:clamp(23px,3vw,28px)}
+.tl-card.star .tl-ph .polaroid{width:min(220px,calc(50% - 10px))}
+.tl-item.star .tl-date{box-shadow:0 0 0 2px var(--brass)}
+.badge{display:inline-block;font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
+.tl-act{display:none;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tl-card.open .tl-act{display:flex}
+.act{border:1px solid var(--line);background:#151c2e;color:var(--paper);border-radius:999px;padding:7px 14px;font-size:14px}
+.act.on{border-color:var(--brass);color:var(--brass)}
+.yr{margin-top:28px;border-top:1px solid var(--line);padding-top:6px}
+.yr-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+.yr-head .tl-year{margin-top:10px}
+.yr-stats{color:var(--mute);font-size:15px;padding-bottom:8px}
+.yr-stats b{color:var(--paper);font:500 22px var(--display);margin-right:4px}
+.yr-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin:16px 0}
+@media(max-width:620px){.yr-months{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.mcell{border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;color:var(--mute);background:rgba(215,167,87,calc(var(--a,0)*.55));display:grid;gap:2px}
+.mcell b{font:500 18px/1 var(--display);color:var(--paper);min-height:18px}
+.mcell span{font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.mcell:disabled{opacity:.45;cursor:default}
+.mosaic{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));grid-auto-flow:dense;gap:6px}
+.mosaic img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#232d47;cursor:zoom-in;display:block}
+.mosaic img.big{grid-column:span 2;grid-row:span 2}
+.yr-stars{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.yr-stars li{font:italic 400 18px/1.4 var(--display)}
+.yr-stars li::first-letter{color:var(--brass)}
+.yr-stars li small{font:500 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-left:8px}
 #lb{border:0;padding:0;background:none;max-width:94vw;max-height:92vh}
 #lb::backdrop{background:#05070dd9}
 #lb img{display:block;max-width:94vw;max-height:92vh;border-radius:8px}
@@ -137,7 +176,7 @@ body:not([data-view="timeline"]) #timeline{display:none}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Journal"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"><script id="autoupdate">(function(){const mine="1797805024";let busy=false;async function check(){const q=new URLSearchParams(location.search);if(busy)return;busy=true;try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const n=r.ok?(await r.text()).trim():"";if(/^[0-9]+$/.test(n)&&+n>+mine&&q.get("v")!==n){q.set("v",n);location.replace(location.pathname+"?"+q+location.hash);return}}catch(e){}busy=false}check();addEventListener("pageshow",e=>{if(e.persisted)check()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()})})();</script></head>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Journal"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"><script id="autoupdate">(function(){const mine="1797805561";let busy=false;async function check(){const q=new URLSearchParams(location.search);if(busy)return;busy=true;try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const n=r.ok?(await r.text()).trim():"";if(/^[0-9]+$/.test(n)&&+n>+mine&&q.get("v")!==n){q.set("v",n);location.replace(location.pathname+"?"+q+location.hash);return}}catch(e){}busy=false}check();addEventListener("pageshow",e=>{if(e.persisted)check()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()})})();</script></head>
 <body>
 <div class="app">
 
@@ -217,6 +256,15 @@ body:not([data-view="timeline"]) #timeline{display:none}
   <div class="tl-top">
     <div class="mem" id="mem"></div>
     <div class="tl-stats" id="tlStats"></div>
+  </div>
+  <div id="otdTl"></div>
+  <div class="tl-bar">
+    <div class="tabs small" role="tablist" aria-label="Zoom">
+      <button type="button" role="tab" data-mode="days" aria-selected="true">Days</button>
+      <button type="button" role="tab" data-mode="years" aria-selected="false">Years</button>
+    </div>
+    <span class="hint" id="tlHint">Tap a day to mark it as a big moment.</span>
+    <button type="button" class="chipbtn" id="starOnly" aria-pressed="false">★ Big moments only</button>
   </div>
   <div id="tlList"></div>
 </section>
@@ -386,7 +434,7 @@ function renderMemory(){
   const t=new Date();
   const matches=entries.filter(e=>{
     const [y,m,d]=e.date.split('-').map(Number);
-    return m===t.getMonth()+1 && d===t.getDate() && e.date!==todayIso();
+    return !e.hide && m===t.getMonth()+1 && d===t.getDate() && e.date!==todayIso();
   });
   $('otd').innerHTML=matches.length
     ? matches.slice(0,3).map(e=>`<blockquote>${escape((e.text||e.line||'📷 Photo').slice(0,180))}</blockquote><div class="when">${fmtShort(e.date)}</div>`).join('')
@@ -451,14 +499,11 @@ function ago(s){
   const [y,m,d]=s.split('-').map(Number); const t=new Date(); t.setHours(0,0,0,0);
   const n=Math.round((t-new Date(y,m-1,d))/86400000);
   if(n<=0) return 'today'; if(n===1) return 'yesterday'; if(n<14) return n+' days ago';
-  if(n<60) return Math.round(n/7)+' weeks ago'; if(n<730) return Math.round(n/30.4)+' months ago';
-  return Math.round(n/365)+' years ago';
+  if(n<60) return Math.round(n/7)+' weeks ago'; if(n<360) return Math.round(n/30.4)+' months ago';
+  const yrs=Math.round(n/365); return yrs===1?'1 year ago':yrs+' years ago';
 }
 function renderRandom(){
-  const past=entries.filter(e=>e.date!==todayIso());
-  const base=past.length?past:entries;
-  const withPh=base.filter(e=>(e.photos||[]).length);
-  const pool=withPh.length?withPh:base;
+  const pool=memPool();
   if(!pool.length){ $('mem').innerHTML=`<div><p class="eyebrow">Your timeline</p><h3 class="memh">It starts today.</h3><p class="memt">Write one line about your day and add a photo. Every day becomes a stop on this line.</p></div>`; return; }
   let e=pool.find(x=>x.id===memId);
   if(!e){ e=pool[Math.floor(Math.random()*pool.length)]; memId=e.id; }
@@ -471,31 +516,101 @@ function renderRandom(){
     ${pool.length>1?`<button type="button" class="skip" id="shuffle">Show me another</button>`:''}</div>`;
   hydrate($('mem'));
 }
+function memPool(){
+  const shown=entries.filter(e=>!e.hide);
+  const md=todayIso().slice(5);
+  const notOtd=shown.filter(e=>e.date.slice(5)!==md);
+  const past=(notOtd.length?notOtd:shown).filter(e=>e.date!==todayIso());
+  const base=past.length?past:shown;
+  const wp=base.filter(e=>(e.photos||[]).length);
+  const pool=wp.length?wp:base;
+  return pool.concat(pool.filter(e=>e.star));
+}
+let tlMode='days', starOnly=false;
+const openIds=new Set();
+function editEntry(id,patch){
+  const e=entries.find(x=>x.id===id); if(!e) return;
+  Object.assign(e,patch,{u:Date.now()}); store(entries); renderAll(); sync();
+}
+function renderOtd(){
+  const md=todayIso().slice(5);
+  const hits=entries.filter(e=>!e.hide&&e.date.slice(5)===md&&e.date!==todayIso());
+  if(!hits.length){ $('otdTl').innerHTML=''; return; }
+  $('otdTl').innerHTML=`<div class="otd"><p class="eyebrow">On this day</p><div class="otd-row">${hits.map(e=>{
+    const ph=(e.photos||[])[0];
+    return `<div class="otd-item" data-jump="${e.date.slice(0,7)}">${ph?`<figure class="polaroid" style="--r:${tilt(e.date.length)}"><img data-photo="${ph}" alt="Photo"></figure>`:''}
+      <small>${ago(e.date)} · ${e.date.slice(0,4)}</small><h4>${escape((e.line||e.text||'A day worth keeping').split('\n')[0].slice(0,120))}</h4></div>`;}).join('')}</div></div>`;
+  hydrate($('otdTl'));
+}
+function dayCard(e,k){
+  const [yy,mm,dd]=e.date.split('-').map(Number);
+  const wd=new Date(yy,mm-1,dd).toLocaleDateString(undefined,{weekday:'short'});
+  const head=e.line||(e.text||'').split('\n')[0]||'📷 Photo';
+  const rest=e.line?e.text:(e.text||'').split('\n').slice(1).join('\n');
+  return `<article class="tl-item${e.star?' star':''}"><div class="tl-date"><b>${dd}</b><span>${wd}</span></div>
+    <div class="tl-card${e.star?' star':''}${openIds.has(e.id)?' open':''}" data-id="${e.id}" style="animation-delay:${Math.min(k,8)*40}ms">
+      ${e.star?'<span class="badge">★ Big moment</span>':''}
+      <h4>${escape(head.slice(0,160))}</h4>
+      ${(e.photos||[]).length?`<div class="tl-ph">${e.photos.map((id,i)=>`<figure class="polaroid" style="--r:${tilt(i+dd)}"><img data-photo="${id}" alt="Photo"></figure>`).join('')}</div>`:''}
+      ${rest?`<p>${escape(rest)}</p>`:''}
+      <div class="tl-meta">${e.mood?`<span class="chip">${e.mood}</span>`:''}${e.time?`<span class="chip">${e.time}</span>`:''}${e.hide?'<span class="chip">hidden from memories</span>':''}</div>
+      <div class="tl-act">
+        <button type="button" class="act${e.star?' on':''}" data-act="star" data-id="${e.id}">${e.star?'★ Big moment':'☆ Mark as big moment'}</button>
+        <button type="button" class="act" data-act="hide" data-id="${e.id}">${e.hide?'Show in memories again':'Hide from memories'}</button>
+      </div>
+    </div></article>`;
+}
+function renderDays(){
+  const list=starOnly?entries.filter(e=>e.star):entries;
+  if(!list.length){ $('tlList').innerHTML=`<p class="empty" style="margin-top:18px">${starOnly?'No big moments yet. Tap a day, then "Mark as big moment".':''}</p>`; return; }
+  let html='', y=null, m=null, k=0;
+  for(const e of list){
+    const [yy,mm]=e.date.split('-').map(Number);
+    if(yy!==y){ html+=`<div class="tl-year">${yy}</div>`; y=yy; m=null; }
+    if(mm!==m){ html+=`<h3 class="tl-month" id="m-${e.date.slice(0,7)}">${new Date(yy,mm-1,1).toLocaleDateString(undefined,{month:'long'})}</h3>`; m=mm; }
+    html+=dayCard(e,k++);
+  }
+  $('tlList').innerHTML=html;
+}
+function renderYears(){
+  const years=[...new Set(entries.map(e=>e.date.slice(0,4)))];
+  if(!years.length){ $('tlList').innerHTML=''; return; }
+  $('tlList').innerHTML=years.map(y=>{
+    const es=entries.filter(e=>e.date.startsWith(y));
+    const days=new Set(es.map(e=>e.date)).size;
+    const counts=Array(12).fill(0); const seen=new Set();
+    for(const e of es){ if(seen.has(e.date)) continue; seen.add(e.date); counts[+e.date.slice(5,7)-1]++; }
+    const max=Math.max(1,...counts);
+    const photos=es.flatMap(e=>(e.photos||[]).map((id,i)=>({id,big:e.star&&i===0})));
+    const stars=es.filter(e=>e.star);
+    return `<section class="yr"><div class="yr-head"><div class="tl-year">${y}</div>
+      <div class="yr-stats"><b>${days}</b>${days===1?'day':'days'} · <b>${photos.length}</b>${photos.length===1?'photo':'photos'} · <b>${stars.length}</b>big ${stars.length===1?'moment':'moments'}</div></div>
+      <div class="yr-months">${counts.map((c,i)=>`<button type="button" class="mcell" data-jump="${y}-${String(i+1).padStart(2,'0')}" style="--a:${(c/max).toFixed(2)}" ${c?'':'disabled'}><span>${new Date(+y,i,1).toLocaleDateString(undefined,{month:'short'})}</span><b>${c||''}</b></button>`).join('')}</div>
+      ${photos.length?`<div class="mosaic">${photos.slice(0,80).map(p=>`<img data-photo="${p.id}" class="${p.big?'big':''}" alt="Photo">`).join('')}</div>`:'<p class="empty">No photos this year yet.</p>'}
+      ${stars.length?`<ul class="yr-stars">${stars.map(e=>`<li>★ ${escape((e.line||e.text||'').split('\n')[0].slice(0,120))}<small>${fmtShort(e.date)}</small></li>`).join('')}</ul>`:''}
+    </section>`;
+  }).join('');
+}
 function renderTimeline(){
   const days=new Set(entries.map(e=>e.date)).size;
   const nph=entries.reduce((a,e)=>a+(e.photos||[]).length,0);
   const first=entries.length?entries[entries.length-1].date:null;
   $('tlStats').innerHTML=`<div><b>${days}</b><span>${days===1?'day':'days'} logged</span></div><div><b>${nph}</b><span>${nph===1?'photo':'photos'}</span></div><div><b>${first?ago(first).replace(' ago',''):'—'}</b><span>${first?'since day one':'begins today'}</span></div>`;
-  let html='', y=null, m=null, k=0;
-  for(const e of entries){
-    const [yy,mm,dd]=e.date.split('-').map(Number);
-    if(yy!==y){ html+=`<div class="tl-year">${yy}</div>`; y=yy; m=null; }
-    if(mm!==m){ html+=`<h3 class="tl-month">${new Date(yy,mm-1,1).toLocaleDateString(undefined,{month:'long'})}</h3>`; m=mm; }
-    const wd=new Date(yy,mm-1,dd).toLocaleDateString(undefined,{weekday:'short'});
-    const head=e.line||(e.text||'').split('\n')[0]||'📷 Photo';
-    const rest=e.line?e.text:(e.text||'').split('\n').slice(1).join('\n');
-    html+=`<article class="tl-item"><div class="tl-date"><b>${dd}</b><span>${wd}</span></div>
-      <div class="tl-card" style="animation-delay:${Math.min(k++,8)*40}ms">
-        <h4>${escape(head.slice(0,160))}</h4>
-        ${(e.photos||[]).length?`<div class="tl-ph">${e.photos.map((id,i)=>`<figure class="polaroid" style="--r:${tilt(i+dd)}"><img data-photo="${id}" alt="Photo"></figure>`).join('')}</div>`:''}
-        ${rest?`<p>${escape(rest)}</p>`:''}
-        <div class="tl-meta">${e.mood?`<span class="chip">${e.mood}</span>`:''}${e.time?`<span class="chip">${e.time}</span>`:''}</div>
-      </div></article>`;
-  }
-  $('tlList').innerHTML=html||'';
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===tlMode)));
+  $('starOnly').style.display=tlMode==='days'?'':'none';
+  $('tlHint').textContent=tlMode==='days'?'Tap a day to mark it as a big moment.':'Tap a month to jump to it.';
+  if(tlMode==='years') renderYears(); else renderDays();
   hydrate($('tlList'));
+  renderOtd();
   renderRandom();
 }
+function jumpTo(ym){
+  tlMode='days'; starOnly=false; $('starOnly').setAttribute('aria-pressed','false'); renderTimeline();
+  const h=document.getElementById('m-'+ym); if(h) h.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{ tlMode=b.dataset.mode; renderTimeline(); }));
+$('starOnly').addEventListener('click',()=>{ starOnly=!starOnly; $('starOnly').setAttribute('aria-pressed',String(starOnly)); renderTimeline(); });
+$('otdTl').addEventListener('click',e=>{ if(e.target.closest('img')) return; const it=e.target.closest('[data-jump]'); if(it) jumpTo(it.dataset.jump); });
 function setView(v){
   document.body.dataset.view=v;
   $('tabToday').setAttribute('aria-selected',String(v!=='timeline'));
@@ -505,10 +620,17 @@ function setView(v){
 }
 $('tabToday').addEventListener('click',()=>setView('today'));
 $('tabTl').addEventListener('click',()=>setView('timeline'));
-$('mem').addEventListener('click',e=>{ if(e.target.closest('#shuffle')){ const old=memId; const past=entries.filter(x=>x.date!==todayIso()); const base=past.length?past:entries; const wp=base.filter(x=>(x.photos||[]).length); const pool=wp.length?wp:base; const others=pool.filter(x=>x.id!==old); memId=others.length?others[Math.floor(Math.random()*others.length)].id:old; renderRandom(); } });
-$('tlList').addEventListener('click',e=>{ if(e.target.closest('img')) return; const c=e.target.closest('.tl-card'); if(c) c.classList.toggle('open'); });
+$('mem').addEventListener('click',e=>{ if(e.target.closest('#shuffle')){ const old=memId; const pool=memPool(); const others=pool.filter(x=>x.id!==old); memId=others.length?others[Math.floor(Math.random()*others.length)].id:old; renderRandom(); } });
+$('tlList').addEventListener('click',e=>{
+  const a=e.target.closest('.act');
+  if(a){ const x=entries.find(z=>z.id===a.dataset.id); if(x) editEntry(x.id,a.dataset.act==='star'?{star:!x.star}:{hide:!x.hide}); return; }
+  const mc=e.target.closest('.mcell'); if(mc){ jumpTo(mc.dataset.jump); return; }
+  if(e.target.closest('img')) return;
+  const c=e.target.closest('.tl-card'); if(!c) return;
+  c.classList.toggle('open'); if(c.classList.contains('open')) openIds.add(c.dataset.id); else openIds.delete(c.dataset.id);
+});
 document.addEventListener('click',e=>{
-  const img=e.target.closest('#timeline img[data-photo][src], .thumbs img[src]'); if(!img) return;
+  const img=e.target.closest('#timeline img[data-photo][src], .thumbs img[src]'); if(img&&img.closest('.pending')) return; if(!img) return;
   $('lb').querySelector('img').src=img.src; $('lb').showModal();
 });
 $('lb').addEventListener('click',()=>$('lb').close());
@@ -523,7 +645,7 @@ function setSync(text,color){ $('syncState').textContent=text; $('syncDot').styl
 function merge(remote){
   Object.assign(deleted,remote.deleted||{});
   const map=new Map();
-  for(const e of [...(remote.entries||[]),...entries]) if(e&&e.id&&!deleted[e.id]) map.set(e.id,e);
+  for(const e of [...(remote.entries||[]),...entries]) if(e&&e.id&&!deleted[e.id]){ const o=map.get(e.id); if(!o||(e.u||0)>=(o.u||0)) map.set(e.id,e); }
   entries=[...map.values()].sort(order);
 }
 async function pushEntries(h){
